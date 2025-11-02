@@ -79,6 +79,28 @@ nlu:
     - what can I eat
     - full menu
     - complete menu
+    - I want to eat {food_name}
+    - show me food like {food_name}
+    - do you have something like {food_name}
+    - is there any {food_name}
+    - I'd like to order {food_name}
+    - find me {food_name}
+    - search for {food_name}
+    - looking for {food_name}
+    - anything similar to {food_name}
+    - do you serve {food_name}
+    - find dishes like {food_name}
+    - cherche {food_name}
+    - je veux {food_name}
+    - cherche [pates](food_name)
+    - cherche [salade](food_name)
+    - search [chicken](food_name)
+    - search [vegetables](food_name)
+    - search [fish](food_name)
+    - search [meat](food_name)
+    - find [pasta](food_name)
+    - find [salad](food_name)
+    - looking for [rice](food_name)
 
 - intent: browse_by_category
   examples: |
@@ -162,27 +184,6 @@ nlu:
     - bon marché
     - I have [15000](price_range) XAF budget
     - under [20000](price_range) francs
-
-- intent: search_specific_dish
-  examples: |
-    - do you have [pizza](food_name)
-    - show me [koki](food_name)
-    - I want [gambas](food_name)
-    - is there [ogbono](food_name)
-    - [ndole](food_name) please
-    - show [eru](food_name)
-    - do you sell [jollof rice](food_name)
-    - [fufu](food_name) with soup
-    - [plantain](food_name) dishes
-    - [suya](food_name) available?
-    - [pasta](food_name) options
-    - [rice](food_name) dishes
-    - [chicken](food_name) menu
-    - [fish](food_name) plates
-    - [beef](food_name) options
-    - vous avez [pizza](food_name)
-    - je veux [koki](food_name)
-    - [poulet](food_name) disponible
 
 - intent: search_combined_filters
   examples: |
@@ -620,7 +621,7 @@ nlu:
     - see you later
     - talk to you later
     - au revoir
-    - salut
+    - salutation
     - à plus tard
     - bye bye
 
@@ -645,33 +646,13 @@ nlu:
     - (?:\+237|237)?\s*\d{9}
     - \d{9}
 
+- regex: food_name_pattern
+  examples: |
+    - [a-zA-Z\s\-']+   # Match any word characters with spaces, hyphens and apostrophes
+
 # ============================================================================
 # LOOKUP TABLES for entity recognition
 # ============================================================================
-
-- lookup: food_name
-  examples: |
-    - pizza
-    - koki
-    - gambas
-    - ogbono
-    - ndole
-    - eru
-    - fufu
-    - jollof rice
-    - plantain
-    - suya
-    - pasta
-    - chicken
-    - fish
-    - beef
-    - rice
-    - O'kok
-    - Beignet Haricot Bouillie
-    - Legumes Saute
-    - salad
-    - soup
-    - sandwich
 
 - lookup: cuisine_type
   examples: |
@@ -707,6 +688,42 @@ nlu:
     - Spreeloop
     - Italian Dream
 
+- lookup: food_name
+  examples: |
+    - pizza
+    - pasta
+    - salad
+    - chicken
+    - fish
+    - meat
+    - rice
+    - vegetables
+    - legume
+    - legumes
+    - poulet
+    - poisson
+    - viande
+    - riz
+    - pates
+    - salade
+    - koki
+    - ndole
+    - eru
+    - ogbono
+    - beignet
+    - gambas
+    - fufu
+    - plantain
+    - cassava
+    - yam
+    - beans
+    - soup
+    - stew
+    - grilled
+    - fried
+    - boiled
+    - roasted
+
 - lookup: location
   examples: |
     - Douala
@@ -716,3 +733,9 @@ nlu:
     - Bonaberi
     - Yaounde
     - Bastos
+
+- lookup: payment_method
+  examples: |
+    - MTN
+    - Orange Money
+    - mobile money

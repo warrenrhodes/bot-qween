@@ -1,5 +1,6 @@
+import difflib
 import logging
-from typing import Dict
+from typing import Any, Dict, List, Optional, Set
 
 from actions.cart_service import CartService
 from actions.order_service import OrderService
@@ -222,14 +223,18 @@ class IntentHandler:
                 "not giving",
             }:
                 session.state = "BROWSING"  # Reset to browsing state
-                return "Sorry, we can't proceed with your order without a delivery phone number for contact. Your cart is still saved if you'd like to try again later. Is there anything else I can help you with?"
+                return self.response_gen.generate_response(
+                    "phone_refusal", {}, message, session.state
+                )
 
             # Check if user is asking why phone number is needed
             if any(
                 word in message.lower()
                 for word in ["why", "important", "necessary", "need"]
             ):
-                return "The phone number is important for:\n• Contacting you about your order\n• Delivery coordination\n\nCould you please provide your phone number?"
+                return self.response_gen.generate_response(
+                    "phone_explanation", {}, message, session.state
+                )
 
             session.user_number = message.strip()
             session.state = "AWAITING_ADDRESS"
@@ -345,9 +350,160 @@ class IntentHandler:
     ) -> str:
         logger.info("Handling general question")
 
+        # Normalize message
+        msg_lower = message.lower().strip()
+
+        # Get all available cuisines from the database
+        available_cuisines: Set[str] = set()
+        for rest in self.db.get_all_restaurants().values():
+            available_cuisines.update(rest.get("cuisineType", []))
+
+        # Use fuzzy matcher to detect requested cuisine robustly (handles partials/typos)
+        requested_cuisine = self._fuzzy_match_cuisine(msg_lower, available_cuisines)
+
+        if requested_cuisine:
+            # Search for items by foodType (not restaurant cuisine)
+            food_type = requested_cuisine
+            # For cuisine searches, include unavailable items for browsing
+            items = self._search_menu_items_by_food_type(food_type)
+
+            if items:
+                data = {
+                    "cuisine_type": requested_cuisine,
+                    "items": items,
+                    "total_found": len(items),
+                }
+                return self.response_gen.generate_response(
+                    "cuisine_search", data, message, session.state
+                )
+            else:
+                return self.response_gen.generate_response(
+                    "no_cuisine_items",
+                    {"cuisine_type": requested_cuisine},
+                    message,
+                    session.state,
+                )
+
         data = {
             "question": message,
             "available_actions": ["browse menu", "view cart", "checkout", "get help"],
         }
 
-        return self.response_gen.generate_response("general_question", data, message)
+        return self.response_gen.generate_response(
+            "general_question", data, message, session.state
+        )
+
+    def _fuzzy_match_cuisine(self, msg: str, cuisines: Set[str]) -> Optional[str]:
+        """
+        Return the best matching cuisine from cuisines for the input msg using fuzzy
+        matching (SequenceMatcher) and token-level matching. This avoids brittle
+        startswith/replace rules and handles short/partial inputs like "camer".
+        """
+        if not msg or not cuisines:
+            return None
+
+        best: Optional[str] = None
+        best_score: float = 0.0
+
+        for cuisine in cuisines:
+            c_lower = cuisine.lower()
+
+            # Full-string similarity
+            score_full = difflib.SequenceMatcher(None, msg, c_lower).ratio()
+
+            # Token-level similarity: compare each token in the message to the cuisine
+            tokens = [t for t in msg.split() if t]
+            token_scores = (
+                [
+                    difflib.SequenceMatcher(None, token, c_lower).ratio()
+                    for token in tokens
+                ]
+                if tokens
+                else [0.0]
+            )
+            score_token = max(token_scores) if token_scores else 0.0
+
+            # Consider substring presence as a strong signal (user typed partial)
+            score_substring = 0.0
+            if c_lower in msg or msg in c_lower:
+                score_substring = 0.85
+
+            score = max(score_full, score_token, score_substring)
+
+            if score > best_score:
+                best_score = score
+                best = cuisine
+
+        # Threshold tuned to accept reasonable partials/typos but avoid false positives
+        if best_score >= 0.50:
+            logger.info(
+                f"Fuzzy cuisine match: '{best}' (score={best_score:.2f}) for msg='{msg}'"
+            )
+            return best
+
+        logger.info(
+            f"No good fuzzy match found for '{msg}' (best_score={best_score:.2f})"
+        )
+        return None
+
+    def _search_menu_items_by_food_type(self, food_type: str) -> List[Dict[str, Any]]:
+        """Search menu items by foodType with enhanced fuzzy matching"""
+        logger.info(f"Searching items by food type: {food_type}")
+        results = []
+
+        # Normalize the search term
+        search_term = food_type.lower().strip()
+
+        # Get all available food types from the database
+        all_food_types = set()
+        for rest in self.db.get_all_restaurants().values():
+            for item in rest.get("menuItems", {}).values():
+                if "foodType" in item:
+                    all_food_types.add(item["foodType"].lower())
+                if "name" in item:
+                    all_food_types.add(item["name"].lower())
+
+        # Find best matching food type using fuzzy matching
+        best_match = None
+        best_score = 0
+
+        for ft in all_food_types:
+            # Use token set ratio to handle partial matches and word ordering
+            score = difflib.SequenceMatcher(None, search_term, ft).ratio()
+
+            # Also check if search term is substring of food type
+            if search_term in ft:
+                score = max(score, 0.8)  # Boost score for substring matches
+
+            if score > best_score:
+                best_score = score
+                best_match = ft
+
+        # Use threshold of 0.6 for fuzzy matching
+        if best_score >= 0.6:
+            for rest_id, restaurant in self.db.get_all_restaurants().items():
+                for item_id, item in restaurant.get("menuItems", {}).items():
+                    item_food_type = item.get("foodType", "").lower()
+                    item_name = item.get("name", "").lower()
+
+                    # Match against both food type and item name
+                    if (
+                        item_food_type == best_match
+                        or item_name == best_match
+                        or search_term in item_food_type
+                        or search_term in item_name
+                    ):
+                        results.append(
+                            {
+                                "restaurant_id": rest_id,
+                                "restaurant_name": restaurant["brandName"],
+                                "item_id": item_id,
+                                "item": item,
+                                "match_score": best_score,
+                            }
+                        )
+
+        # Sort results by match score
+        results.sort(key=lambda x: x["match_score"], reverse=True)
+        logger.info(f"Found {len(results)} items matching food type")
+        return results

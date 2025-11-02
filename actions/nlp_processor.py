@@ -96,7 +96,7 @@ class NLPProcessor:
             {{"intent": "intent_name", "entities": {{}}, "confidence": 0.95}}
             
             Intents: greeting, browse_restaurants, browse_menu, browse_by_category, browse_by_cuisine,
-            search_menu, search_with_dietary_preference, search_by_price, search_specific_dish,
+            search_menu, search_with_dietary_preference, search_by_price,
             ask_suggestion, ask_restaurant_info, ask_delivery_options, ask_cooking_time,
             ask_total, add_to_cart, view_cart, remove_from_cart, checkout, complaint, escalate_to_human,
             affirm, deny, thank, goodbye, general_question
@@ -282,7 +282,7 @@ class NLPProcessor:
         if entities.get("food_name") and any(
             w in msg_lower for w in ["have", "show", "vous avez"]
         ):
-            return IntentClassification("search_specific_dish", entities, 0.7)
+            return IntentClassification("browse_menu", entities, 0.7)
 
         if any(w in msg_lower for w in ["show", "see", "find", "search", "montrer"]):
             return IntentClassification("search_menu", entities, 0.6)

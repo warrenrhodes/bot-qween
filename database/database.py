@@ -1,11 +1,12 @@
 import logging
-from typing import Any, List, Optional, Dict
+from typing import Any, Dict, List, Optional
 
 logger = logging.getLogger(__name__)
 
+
 class Database:
     """Database abstraction layer"""
-    
+
     def __init__(self):
         self.data = {
             "restaurants": {
@@ -14,7 +15,11 @@ class Database:
                     "brandName": "VIP",
                     "contacts": {
                         "phoneNumbers": ["+23765941866", "+15145735543"],
-                        "socials": {"linkedIn": ["https://www.linkedin.com/company/spreeloop-sarl/?viewAsMember=True"]},
+                        "socials": {
+                            "linkedIn": [
+                                "https://www.linkedin.com/company/spreeloop-sarl/?viewAsMember=True"
+                            ]
+                        },
                         "website": "spreeloop.com",
                     },
                     "cuisineType": ["Continental", "Cameroonian", "Italian"],
@@ -49,8 +54,16 @@ class Database:
                         },
                     },
                     "reviews": {
-                        "reviews_1": {"note": 5, "review": "Good restaurant", "userPath": "/users/users_2"},
-                        "reviews_2": {"note": 4, "review": "Good restaurant", "userPath": "/users/users_1"},
+                        "reviews_1": {
+                            "note": 5,
+                            "review": "Good restaurant",
+                            "userPath": "/users/users_2",
+                        },
+                        "reviews_2": {
+                            "note": 4,
+                            "review": "Good restaurant",
+                            "userPath": "/users/users_1",
+                        },
                     },
                     "isActive": True,
                 },
@@ -59,7 +72,9 @@ class Database:
                     "brandName": "Spreeloop Restauration",
                     "contacts": {
                         "phoneNumbers": ["+23765941866", "+15145735543"],
-                        "socials": {"facebook": ["https://www.facebook.com/spreeloop-sarl"]},
+                        "socials": {
+                            "facebook": ["https://www.facebook.com/spreeloop-sarl"]
+                        },
                         "website": "spreeloop.com",
                     },
                     "cuisineType": ["Italian"],
@@ -95,8 +110,16 @@ class Database:
                         },
                     },
                     "reviews": {
-                        "reviews_1": {"note": 4, "review": "Good restaurant", "userPath": "/users/users_2"},
-                        "reviews_2": {"note": 2, "review": "Too bad", "userPath": "/users/users_1"},
+                        "reviews_1": {
+                            "note": 4,
+                            "review": "Good restaurant",
+                            "userPath": "/users/users_2",
+                        },
+                        "reviews_2": {
+                            "note": 2,
+                            "review": "Too bad",
+                            "userPath": "/users/users_1",
+                        },
                     },
                     "isActive": True,
                 },
@@ -157,56 +180,74 @@ class Database:
                         },
                     },
                     "reviews": {
-                        "reviews_1": {"note": 4, "review": "Good restaurant", "userPath": "/users/users_2"},
-                        "reviews_2": {"note": 2, "review": "Too bad", "userPath": "/users/users_1"},
+                        "reviews_1": {
+                            "note": 4,
+                            "review": "Good restaurant",
+                            "userPath": "/users/users_2",
+                        },
+                        "reviews_2": {
+                            "note": 2,
+                            "review": "Too bad",
+                            "userPath": "/users/users_1",
+                        },
                     },
                     "isActive": True,
                 },
             }
         }
         logger.info("Database initialized")
+
     def get_all_restaurants(self) -> Dict[str, Any]:
         """Get all active restaurants"""
         return {k: v for k, v in self.data["restaurants"].items() if v.get("isActive")}
-    
+
     def get_restaurant(self, restaurant_id: str) -> Optional[Dict[str, Any]]:
         """Get restaurant by ID"""
         return self.data["restaurants"].get(restaurant_id)
-    
+
     def search_menu_items(self, **filters) -> List[Dict[str, Any]]:
         """Search menu items with filters"""
         logger.info(f"Searching with filters: {filters}")
         results = []
-        
+
         vegetarian = filters.get("vegetarian")
         max_price = filters.get("max_price")
         cuisine = filters.get("cuisine")
         food_name = filters.get("food_name")
-        
+        food_type = filters.get("food_type")  # New filter for individual item foodType
+
         for rest_id, restaurant in self.get_all_restaurants().items():
             for item_id, item in restaurant.get("menuItems", {}).items():
                 if not item.get("isAvailable"):
                     continue
-                
+
                 if vegetarian is not None and item.get("isVegetarian") != vegetarian:
                     continue
-                
+
                 if max_price and item["priceInXAF"] > max_price:
                     continue
-                
-                if cuisine and cuisine.lower() not in [c.lower() for c in restaurant.get("cuisineType", [])]:
+
+                # Filter by restaurant cuisine type (if specified)
+                if cuisine and cuisine.lower() not in [
+                    c.lower() for c in restaurant.get("cuisineType", [])
+                ]:
                     continue
-                
+
+                # Filter by individual item foodType (if specified)
+                if food_type and food_type.lower() != item.get("foodType", "").lower():
+                    continue
+
                 if food_name and food_name.lower() not in item["foodName"].lower():
                     continue
-                
-                results.append({
-                    "restaurant_id": rest_id,
-                    "restaurant_name": restaurant["brandName"],
-                    "item_id": item_id,
-                    "item": item
-                })
-        
+
+                results.append(
+                    {
+                        "restaurant_id": rest_id,
+                        "restaurant_name": restaurant["brandName"],
+                        "item_id": item_id,
+                        "item": item,
+                    }
+                )
+
         logger.info(f"Found {len(results)} items")
         return results
-

@@ -19,6 +19,20 @@ stories:
           - food_name: pizza
           - quantity: 2
       - action: action_add_to_cart
+      - intent: confirm_order
+      - action: action_confirm_order
+      - intent: checkout
+      - action: action_start_checkout
+      - intent: payment
+      - action: action_payment
+      - intent: confirm_payment
+      - action: action_confirm_payment
+      - intent: order
+      - action: action_order
+      - intent: confirm_order
+      - action: action_confirm_order
+      - intent: thank_you
+      - action: utter_thank_you
 
   - story: view cart and checkout
     steps:
@@ -26,6 +40,16 @@ stories:
       - action: action_view_cart
       - intent: checkout
       - action: action_start_checkout
+      - intent: payment
+      - action: action_payment
+      - intent: confirm_payment
+      - action: action_confirm_payment
+      - intent: order
+      - action: action_order
+      - intent: confirm_order
+      - action: action_confirm_order
+      - intent: thank_you
+      - action: utter_thank_you
 
   - story: complaint flow
     steps:
@@ -33,3 +57,6 @@ stories:
       - action: action_handle_complaint
       - intent: escalate_to_human
       - action: action_escalate_to_human
+      - intent: thank_you
+      - action: utter_thank_you
+      

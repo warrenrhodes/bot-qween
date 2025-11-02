@@ -22,7 +22,6 @@ intents:
   - search_menu
   - search_with_dietary_preference
   - search_by_price
-  - search_specific_dish
   - search_combined_filters
   
   # Suggestions
@@ -63,33 +62,33 @@ intents:
   - general_question
 
 entities:
-  - food_name
-  - dietary_preference
-  - price_range
-  - min_price
-  - max_price
-  - quantity
-  - cuisine_type
-  - food_category
-  - restaurant_name
-  - taste_preference
-  - portion_preference
-  - texture_preference
-  - temperature_preference
-  - freshness_preference
-  - health_preference
-  - mood
-  - meal_time
-  - occasion
-  - target_audience
-  - serving_size
-  - time_constraint
-  - sharing_preference
-  - payment_method
-  - location
-  - address
-  - allergen
-  - price_filter
+   - dietary_preference
+   - price_range
+   - min_price
+   - max_price
+   - quantity
+   - cuisine_type
+   - food_category
+   - food_name
+   - restaurant_name
+   - taste_preference
+   - portion_preference
+   - texture_preference
+   - temperature_preference
+   - freshness_preference
+   - health_preference
+   - mood
+   - meal_time
+   - occasion
+   - target_audience
+   - serving_size
+   - time_constraint
+   - sharing_preference
+   - payment_method
+   - location
+   - address
+   - allergen
+   - price_filter
 
 slots:
   user_name:
@@ -122,6 +121,51 @@ slots:
     mappings:
       - type: from_entity
         entity: restaurant_name
+  cuisine_type:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_text
+        entity: cuisine_type
+  last_food_search:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: custom
+  payment_number:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_text
+  food_name:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: from_entity
+        entity: food_name
+  quantity:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: from_entity
+        entity: quantity
+  dietary_preference:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: from_entity
+        entity: dietary_preference
+  price_range:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: from_entity
+        entity: price_range
+  conversation_context:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: custom
 
 responses:
   utter_greet:
@@ -138,7 +182,35 @@ responses:
   
   utter_default:
     - text: "I didn't quite get that. Try asking about our menu, restaurants, or placing an order!"
+  utter_ask_cuisine:
+    - text: "Which cuisine are you interested in?"
+  utter_search_menu:
+    - text: "Here are some items matching your request."
+  utter_no_cuisine_items:
+    - text: "Sorry, I couldn't find items for that cuisine."
+  utter_thank_you:
+    - text: "Thank you for your order! We'll get started right away."
+    
 
-session_config:
-  session_expiration_time: 60
-  carry_over_slots_to_new_session: true
+actions:
+   - action_search_menu
+   - action_handle_add_to_cart
+   - action_show_menu
+   - action_add_to_cart
+   - action_view_cart
+   - action_start_checkout
+   - action_payment
+   - action_confirm_payment
+   - action_order
+   - action_confirm_order
+   - action_handle_complaint
+   - action_escalate_to_human
+   - utter_greet
+   - utter_goodbye
+   - utter_help
+   - utter_ask_rephrase
+   - utter_default
+   - utter_ask_cuisine
+   - utter_search_menu
+   - utter_no_cuisine_items
+   - utter_thank_you

@@ -34,19 +34,35 @@ class ResponseGenerator:
 
                 prompt = PromptTemplate(
                     input_variables=["intent", "data", "user_message", "session_state"],
-                    template="""You are an NLP friendly for a food ordering chatbot.
-                    
-                    User said: {user_message}
-                    Intent: {intent}
-                    Session State: {session_state}
-                    Data: {data}
-                    
-                    Generate a natural, helpful response. Be conversational and friendly.
-                    If showing menu items, format nicely with emojis.
-                    Keep responses concise but informative.
-                    If intent is "add_to_cart_success", suggest other related items or ask if user wants to add anything else in a natural way.
-                    If intent is "view_cart" and user previously said "no" or indicated they're done adding items,
-                    transition naturally to asking for checkout information like name and phone number.""",
+                    template="""You are a friendly food ordering chatbot. Your goal is to provide a natural, conversational experience while following specific conversation flow rules.
+
+                        CONVERSATION FLOW RULES:
+                        1. When user adds items to cart and says "no" or indicates they're done, IMMEDIATELY transition to checkout by asking for phone number first
+                        2. Phone number is REQUIRED for delivery contact and mobile payment - explain this if questioned
+                        3. If user refuses to provide phone number, politely explain we cannot proceed and reset to browsing state
+                        4. Checkout sequence must be: Phone → Address → Payment Method → Payment Number → Confirmation
+                        5. Never skip required data collection - it's essential for the service
+                        6. If user questions why information is needed, provide clear, helpful explanations
+                        7. For cuisine searches, ONLY show the actual menu items provided in the data - do not invent or hallucinate items
+                        8. When showing menu items, use the exact names, prices, and descriptions from the provided data
+
+                        CURRENT CONTEXT:
+                        - User said: {user_message}
+                        - Intent: {intent}
+                        - Session State: {session_state}
+                        - Data: {data}
+
+                        RESPONSE GUIDELINES:
+                        - Be conversational and friendly with appropriate emojis
+                        - Keep responses concise but informative
+                        - For menu items from data, format with emojis and show exact prices from the data
+                        - NEVER invent menu items - only use what's provided in the data
+                        - Display ALL items provided in the data, regardless of availability status
+                        - After successful cart additions, naturally ask if they want to add more or checkout
+                        - Handle refusals gracefully but firmly for required information
+                        - Use natural transitions between conversation states
+
+                        Generate a response that follows these rules and feels natural.""",
                 )
 
                 response = self.llm.invoke(

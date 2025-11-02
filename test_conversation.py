@@ -12,8 +12,8 @@ from database.database import Database
 from database.models import UserSession
 
 
-def simulate_conversation():
-    """Simulate the conversation flow with the improvements"""
+def interactive_conversation():
+    """Interactive terminal-based chatbot for testing"""
 
     # Initialize components
     database = Database()
@@ -24,66 +24,72 @@ def simulate_conversation():
     nlp = NLPProcessor()
 
     # Create a user session
-    session = UserSession(user_id="test_user")
+    session = UserSession(user_id="terminal_user")
 
+    print("\n" + "=" * 60)
+    print("🍽️  FOOD ORDERING CHATBOT - TERMINAL TEST")
+    print("=" * 60)
     print("🤖 Bot: Hi there! 👋 Welcome to our food ordering chatbot! 🍔🍕🥗")
     print(
-        "We have 3 restaurants available for you to choose from. Here are the cuisines they offer:"
+        "🤖 Bot: We have 3 restaurants available for you to choose from. Here are the cuisines they offer:"
     )
-    print("1. Cameroonian")
-    print("2. Italian")
-    print("3. British")
-    print("4. Continental")
-    print("Feel free to ask me for more information or to place an order! 🍽️🛵")
+    print("🤖 Bot: 1. Cameroonian")
+    print("🤖 Bot: 2. Italian")
+    print("🤖 Bot: 3. British")
+    print("🤖 Bot: 4. Continental")
+    print("🤖 Bot: Feel free to ask me for more information or to place an order! 🍽️🛵")
+    print("\n💡 Type 'quit' or 'exit' to end the conversation")
+    print("-" * 60)
 
-    # Simulate user messages
-    user_messages = [
-        "I want a pizza",
-        "No",  # User indicates they're done adding items
-    ]
+    while True:
+        try:
+            # Get user input
+            user_input = input("\n👤 You: ").strip()
 
-    for message in user_messages:
-        print(f"\n👤 User: {message}")
+            if user_input.lower() in ["quit", "exit", "bye"]:
+                print("🤖 Bot: Goodbye! Thanks for chatting with me! 👋🍽️")
+                break
 
-        # Process the message
-        classification = nlp.process_message(message, session.context)
-        print(
-            f"🤖 Intent classified as: {classification.intent} (confidence: {classification.confidence})"
-        )
-        print(
-            f"🤖 Session state: {session.state}, Cart items: {len(session.cart) if session.cart else 0}"
-        )
-        response = intent_handler.handle(
-            classification.intent, classification.entities, session, message
-        )
+            if not user_input:
+                continue
 
-        print(f"🤖 Bot: {response}")
+            # Process the message
+            classification = nlp.process_message(user_input, session.context)
 
-        # If this is the "No" message, simulate the checkout flow
-        if message.lower() == "no":
-            print("\n--- TESTING: Checkout flow after 'No' response ---")
+            print(
+                f"🔍 Debug - Intent: {classification.intent} (confidence: {classification.confidence:.3f})"
+            )
+            print(
+                f"🔍 Debug - Session state: {session.state}, Cart items: {len(session.cart) if session.cart else 0}"
+            )
 
-            # Test phone number question handling
-            phone_message = "Why do you need my phone number?"
-            print(f"👤 User: {phone_message}")
-            response = intent_handler.handle("checkout", {}, session, phone_message)
+            # Debug: Show what cuisine search found
+            if "cameroun" in user_input.lower() or "cameroonian" in user_input.lower():
+                # Test the search directly
+                cameroon_items = intent_handler._search_menu_items_by_food_type(
+                    "Cameroon"
+                )
+                print(f"🔍 Debug - Found {len(cameroon_items)} Cameroon items:")
+                for item_data in cameroon_items:
+                    item = item_data["item"]
+                    available = item.get("isAvailable", True)
+                    print(f"   - {item['foodName']} (available: {available})")
+
+            # Handle message through intent handler
+            response = intent_handler.handle(
+                classification.intent, classification.entities, session, user_input
+            )
+
             print(f"🤖 Bot: {response}")
 
-            # Test refusal to provide phone number
-            refusal_message = "+237696689073"
-            print(f"👤 User: {refusal_message}")
-            response = intent_handler.handle("checkout", {}, session, refusal_message)
-            print(f"🤖 Bot: {response}")
-            print(f"🤖 Session state after refusal: {session.state}")
-
-            # Test that checkout is blocked now
-            checkout_message = "checkout"
-            print(f"\n👤 User: {checkout_message}")
-            response = intent_handler.handle("checkout", {}, session, checkout_message)
-            print(f"🤖 Bot: {response}")
-
+        except KeyboardInterrupt:
+            print("\n\n🤖 Bot: Conversation interrupted. Goodbye! 👋")
             break
+        except Exception as e:
+            print(f"❌ Error: {e}")
+            print("🤖 Bot: Sorry, I encountered an error. Please try again.")
+            continue
 
 
 if __name__ == "__main__":
-    simulate_conversation()
+    interactive_conversation()

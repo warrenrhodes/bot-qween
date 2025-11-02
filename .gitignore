@@ -17,5 +17,6 @@ node_modules/
 **/.DS_Store
 **/bot.log
 **/models
+.history
 
 .env
