@@ -1,0 +1,21 @@
+
+
+# The .vscode folder contains launch configuration and tasks you configure in
+# VS Code which you may wish to be included in version control, so this line
+# is commented out by default.
+.vscode/
+
+
+# Node.js dependency directory
+node_modules/
+**/dist/
+**/new_env/
+**/openai-env/
+**/__pycache__
+**/.rasa
+**/.qodo
+**/.DS_Store
+**/bot.log
+**/models
+
+.env

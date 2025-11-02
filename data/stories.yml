@@ -1,0 +1,35 @@
+version: "3.1"
+
+stories:
+  - story: greeting and browse menu
+    steps:
+      - intent: greet
+      - action: utter_greet
+      - intent: browse_menu
+      - action: action_show_menu
+
+  - story: search and add to cart
+    steps:
+      - intent: search_with_dietary_preference
+        entities:
+          - dietary_preference: vegetarian
+      - action: action_search_menu
+      - intent: add_to_cart
+        entities:
+          - food_name: pizza
+          - quantity: 2
+      - action: action_add_to_cart
+
+  - story: view cart and checkout
+    steps:
+      - intent: view_cart
+      - action: action_view_cart
+      - intent: checkout
+      - action: action_start_checkout
+
+  - story: complaint flow
+    steps:
+      - intent: complaint_wrong_order
+      - action: action_handle_complaint
+      - intent: escalate_to_human
+      - action: action_escalate_to_human

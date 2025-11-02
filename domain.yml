@@ -1,0 +1,144 @@
+# ============================================================================
+# FILE 1: domain.yml - Complete Domain Configuration
+# ============================================================================
+
+version: "3.1"
+
+intents:
+  # Greeting & Basic
+  - greet
+  - goodbye
+  - affirm
+  - deny
+  - thank
+  
+  # Browse & Explore
+  - browse_restaurants
+  - browse_menu
+  - browse_by_category
+  - browse_by_cuisine
+  
+  # Search & Filter
+  - search_menu
+  - search_with_dietary_preference
+  - search_by_price
+  - search_specific_dish
+  - search_combined_filters
+  
+  # Suggestions
+  - ask_suggestion
+  - ask_suggestion_by_mood
+  - ask_by_occasion
+  
+  # Information
+  - ask_restaurant_info
+  - ask_restaurant_rating
+  - ask_delivery_options
+  - ask_cooking_time
+  - ask_opening_hours
+  - ask_payment_methods
+  - ask_total
+  - ask_about_dish
+  - ask_allergens
+  
+  # Cart Management
+  - add_to_cart
+  - add_multiple_items
+  - view_cart
+  - modify_cart_quantity
+  - remove_from_cart
+  
+  # Checkout
+  - checkout
+  - provide_delivery_address
+  
+  # Complaints
+  - complaint_wrong_order
+  - complaint_quality
+  - complaint_delivery
+  - request_refund
+  - escalate_to_human
+  
+  # Fallback
+  - general_question
+
+entities:
+  - food_name
+  - dietary_preference
+  - price_range
+  - min_price
+  - max_price
+  - quantity
+  - cuisine_type
+  - food_category
+  - restaurant_name
+  - taste_preference
+  - portion_preference
+  - texture_preference
+  - temperature_preference
+  - freshness_preference
+  - health_preference
+  - mood
+  - meal_time
+  - occasion
+  - target_audience
+  - serving_size
+  - time_constraint
+  - sharing_preference
+  - payment_method
+  - location
+  - address
+  - allergen
+  - price_filter
+
+slots:
+  user_name:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_text
+  
+  user_phone:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_text
+  
+  delivery_address:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_text
+  
+  payment_method:
+    type: text
+    influence_conversation: false
+    mappings:
+      - type: from_text
+  
+  current_restaurant:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: from_entity
+        entity: restaurant_name
+
+responses:
+  utter_greet:
+    - text: "Welcome! 🍽️ I'm here to help you order delicious food from our partner restaurants. What would you like to explore?"
+  
+  utter_goodbye:
+    - text: "Goodbye! Come back soon when you're hungry! 👋"
+  
+  utter_help:
+    - text: "I can help you:\n• Browse restaurants and menus\n• Search for specific dishes\n• Filter by price, dietary preferences\n• Manage your cart\n• Complete your order\n\nJust tell me what you need!"
+  
+  utter_ask_rephrase:
+    - text: "I'm not sure I understood. Could you rephrase that?"
+  
+  utter_default:
+    - text: "I didn't quite get that. Try asking about our menu, restaurants, or placing an order!"
+
+session_config:
+  session_expiration_time: 60
+  carry_over_slots_to_new_session: true
