@@ -1,55 +1,51 @@
 version: "3.1"
 
 stories:
-  - story: greeting and browse menu
+  - story: greeting and browse menu (generic)
     steps:
       - intent: greet
       - action: utter_greet
-      - intent: browse_menu
-      - action: action_show_menu
+      - intent: browse_menu             # User asks "show me the menu"
+      - action: action_search_food     # Bot shows the menu
 
-  - story: search and add to cart
+  - story: search by specific food name and add
+    steps:
+      - intent: greet
+      - action: utter_greet
+      - intent: search_by_food_name     # NEW: User asks "do you have pizza"
+        entities:
+          - food_name: pizza
+      - action: action_search_food     # Bot shows pizza options
+      - intent: add_to_cart
+        entities:
+          - food_name: pizza
+          - quantity: 1
+      - action: action_add_to_cart
+
+  - story: search with filter and add to cart
     steps:
       - intent: search_with_dietary_preference
         entities:
           - dietary_preference: vegetarian
-      - action: action_search_menu
+      - action: action_search_food     # UPDATED ACTION
       - intent: add_to_cart
         entities:
           - food_name: pizza
           - quantity: 2
       - action: action_add_to_cart
-      - intent: confirm_order
-      - action: action_confirm_order
       - intent: checkout
       - action: action_start_checkout
-      - intent: payment
-      - action: action_payment
-      - intent: confirm_payment
-      - action: action_confirm_payment
-      - intent: order
-      - action: action_order
-      - intent: confirm_order
-      - action: action_confirm_order
-      - intent: thank_you
-      - action: utter_thank_you
 
   - story: view cart and checkout
     steps:
       - intent: view_cart
       - action: action_view_cart
+      - intent: confirm_payment
+      - action: action_payment
       - intent: checkout
       - action: action_start_checkout
-      - intent: payment
-      - action: action_payment
-      - intent: confirm_payment
-      - action: action_confirm_payment
-      - intent: order
-      - action: action_order
       - intent: confirm_order
       - action: action_confirm_order
-      - intent: thank_you
-      - action: utter_thank_you
 
   - story: complaint flow
     steps:
@@ -57,6 +53,81 @@ stories:
       - action: action_handle_complaint
       - intent: escalate_to_human
       - action: action_escalate_to_human
-      - intent: thank_you
-      - action: utter_thank_you
       
+  # REMOVED duplicate complaint flow story
+
+  - story: browse and filter paths
+    steps:
+      - intent: browse_restaurants
+      - action: action_search_food     # This implies one action handles all
+      - intent: browse_by_cuisine
+      - action: action_search_food     # UPDATED ACTION
+      - intent: search_by_price
+      - action: action_search_food     # UPDATED ACTION
+      - intent: search_combined_filters
+      - action: action_search_food     # UPDATED ACTION
+
+  - story: cart modification flow
+    steps:
+      - intent: modify_cart_quantity
+      - action: action_add_to_cart
+      - intent: remove_from_cart
+      - action: action_view_cart
+      - intent: ask_total
+      - action: action_view_cart
+
+  - story: restaurant information
+    steps:
+      - intent: ask_restaurant_info
+      - action: action_search_food     # UPDATED ACTION
+      - intent: ask_opening_hours
+      - action: action_search_food     # UPDATED ACTION
+      - intent: ask_delivery_options
+      - action: action_search_food     # UPDATED ACTION
+
+  - story: food information
+    steps:
+      - intent: ask_about_dish
+      - action: action_search_food     # UPDATED ACTION
+      - intent: ask_cooking_time
+      - action: action_search_food     # UPDATED ACTION
+
+  - story: order issues
+    steps:
+      - intent: complaint_quality
+      - action: action_handle_complaint
+      - intent: complaint_delivery
+      - action: action_handle_complaint
+      - intent: request_refund
+      - action: action_handle_complaint
+      - intent: escalate_to_human
+      - action: action_escalate_to_human
+
+  - story: checkout address flow
+    steps:
+      - intent: provide_delivery_address
+      - action: action_start_checkout
+      - intent: ask_payment_methods
+      - action: action_payment
+
+  - story: confirmation flow (deny)
+    steps:
+      - intent: affirm  # e.g. bot asks "confirm order?" user says "yes"
+      - action: action_confirm_order
+      - intent: deny    # e.g. bot asks "confirm order?" user says "no"
+      - action: action_search_food     # UPDATED ACTION (go back to menu)
+
+  - story: checkout name collection
+    steps:
+      - intent: checkout
+      - action: utter_ask_user_name
+      - intent: ask_why_name
+      - action: utter_explain_why_name
+      - action: utter_ask_user_name
+      - intent: provide_name
+        entities:
+          - name: "username"
+      - action: action_validate_name
+      - action: action_save_user_name
+      - action: utter_confirm_name
+      - action: utter_ask_delivery_phone_number

@@ -1,120 +1,104 @@
-# ============================================================================
-# FILE 1: domain.yml - Complete Domain Configuration
-# ============================================================================
-
 version: "3.1"
 
 intents:
-  # Greeting & Basic
+  # Core Intents
   - greet
   - goodbye
+  - thank
   - affirm
   - deny
-  - thank
   
-  # Browse & Explore
+  # Browse & Search (REFACTORED)
+  - browse_menu                         # Generic "show me the menu"
+  - search_by_food_name                 # NEW: Specific "I want pizza"
   - browse_restaurants
-  - browse_menu
-  - browse_by_category
   - browse_by_cuisine
-  
-  # Search & Filter
-  - search_menu
+  # - search_menu                       # REMOVED: Redundant
   - search_with_dietary_preference
   - search_by_price
   - search_combined_filters
   
-  # Suggestions
-  - ask_suggestion
-  - ask_suggestion_by_mood
-  - ask_by_occasion
-  
-  # Information
-  - ask_restaurant_info
-  - ask_restaurant_rating
-  - ask_delivery_options
-  - ask_cooking_time
-  - ask_opening_hours
-  - ask_payment_methods
-  - ask_total
-  - ask_about_dish
-  - ask_allergens
-  
   # Cart Management
   - add_to_cart
-  - add_multiple_items
   - view_cart
   - modify_cart_quantity
   - remove_from_cart
   
-  # Checkout
+  # Order Management
   - checkout
+  - confirm_order
+  - confirm_payment
   - provide_delivery_address
+  - ask_total
+  - provide_name
+  - ask_why_name
   
-  # Complaints
+  # Information Queries
+  - ask_about_dish
+  - ask_restaurant_info
+  - ask_delivery_options
+  - ask_cooking_time
+  - ask_opening_hours
+  - ask_payment_methods
+  
+  # Complaints & Support
   - complaint_wrong_order
   - complaint_quality
   - complaint_delivery
   - request_refund
   - escalate_to_human
-  
-  # Fallback
-  - general_question
 
 entities:
-   - dietary_preference
-   - price_range
-   - min_price
-   - max_price
-   - quantity
-   - cuisine_type
-   - food_category
-   - food_name
-   - restaurant_name
-   - taste_preference
-   - portion_preference
-   - texture_preference
-   - temperature_preference
-   - freshness_preference
-   - health_preference
-   - mood
-   - meal_time
-   - occasion
-   - target_audience
-   - serving_size
-   - time_constraint
-   - sharing_preference
-   - payment_method
-   - location
-   - address
-   - allergen
-   - price_filter
-
+  # Core Order Entities
+  - food_name
+  - quantity
+  - restaurant_name
+  - address
+  - payment_method
+  - phone_number          # NEW: For phone_pattern regex
+  - name                  # NEW: For user's name
+  
+  # Search & Filter Entities
+  - cuisine_type
+  - dietary_preference
+  - price_range
+  - min_price
+  - max_price
+  - price_filter
+  
 slots:
+  # User Details
   user_name:
     type: text
-    influence_conversation: false
+    influence_conversation: true
     mappings:
-      - type: from_text
-  
+      - type: from_entity
+        entity: name
   user_phone:
     type: text
-    influence_conversation: false
+    influence_conversation: true
     mappings:
-      - type: from_text
-  
+      - type: from_entity
+        entity: phone_number
   delivery_address:
     type: text
-    influence_conversation: false
+    influence_conversation: true
     mappings:
-      - type: from_text
-  
+      - type: from_entity
+        entity: address
   payment_method:
+    type: text
+    influence_conversation: true
+    mappings:
+      - type: from_entity
+        entity: payment_method
+  payment_number:
     type: text
     influence_conversation: false
     mappings:
       - type: from_text
-  
+
+  # Search Context Slots
   current_restaurant:
     type: text
     influence_conversation: true
@@ -125,92 +109,65 @@ slots:
     type: text
     influence_conversation: false
     mappings:
-      - type: from_text
+      - type: from_entity
         entity: cuisine_type
-  last_food_search:
-    type: text
-    influence_conversation: true
-    mappings:
-      - type: custom
-  payment_number:
-    type: text
-    influence_conversation: false
-    mappings:
-      - type: from_text
-  food_name:
-    type: text
-    influence_conversation: true
-    mappings:
-      - type: from_entity
-        entity: food_name
-  quantity:
-    type: text
-    influence_conversation: true
-    mappings:
-      - type: from_entity
-        entity: quantity
   dietary_preference:
     type: text
-    influence_conversation: true
+    influence_conversation: false
     mappings:
       - type: from_entity
         entity: dietary_preference
   price_range:
     type: text
-    influence_conversation: true
+    influence_conversation: false
     mappings:
       - type: from_entity
         entity: price_range
-  conversation_context:
-    type: text
-    influence_conversation: true
-    mappings:
-      - type: custom
+
+forms:
+  user_details_form:
+    # UPDATED: Form now only collects user-specific details for checkout.
+    required_slots:
+      - user_name
+      - user_phone
+      - delivery_address
+      - payment_method
 
 responses:
   utter_greet:
     - text: "Welcome! 🍽️ I'm here to help you order delicious food from our partner restaurants. What would you like to explore?"
-  
   utter_goodbye:
     - text: "Goodbye! Come back soon when you're hungry! 👋"
-  
-  utter_help:
-    - text: "I can help you:\n• Browse restaurants and menus\n• Search for specific dishes\n• Filter by price, dietary preferences\n• Manage your cart\n• Complete your order\n\nJust tell me what you need!"
-  
-  utter_ask_rephrase:
-    - text: "I'm not sure I understood. Could you rephrase that?"
-  
-  utter_default:
-    - text: "I didn't quite get that. Try asking about our menu, restaurants, or placing an order!"
-  utter_ask_cuisine:
-    - text: "Which cuisine are you interested in?"
-  utter_search_menu:
-    - text: "Here are some items matching your request."
-  utter_no_cuisine_items:
-    - text: "Sorry, I couldn't find items for that cuisine."
-  utter_thank_you:
-    - text: "Thank you for your order! We'll get started right away."
-    
+  utter_thank:
+    - text: "You're welcome! Let me know if there's anything else I can help with."
+  utter_ask_user_name:
+    - text: "What's your name?"
+  utter_confirm_name:
+    - text: "Thanks {user_name}! Now I need your phone number for order confirmation."
+  utter_explain_why_name:
+    - text: "I need your name to personalize your order and ensure smooth delivery."
+  utter_ask_delivery_phone_number:
+    - text: "Could you please provide the delivery phone number?"
 
 actions:
-   - action_search_menu
-   - action_handle_add_to_cart
-   - action_show_menu
-   - action_add_to_cart
-   - action_view_cart
-   - action_start_checkout
-   - action_payment
-   - action_confirm_payment
-   - action_order
-   - action_confirm_order
-   - action_handle_complaint
-   - action_escalate_to_human
-   - utter_greet
-   - utter_goodbye
-   - utter_help
-   - utter_ask_rephrase
-   - utter_default
-   - utter_ask_cuisine
-   - utter_search_menu
-   - utter_no_cuisine_items
-   - utter_thank_you
+  # Custom Actions
+  - action_search_food        # RENAMED: Was action_search_menu
+  - action_add_to_cart
+  - action_view_cart
+  - action_start_checkout
+  - action_handle_complaint
+  - action_escalate_to_human
+  - action_payment
+  - action_confirm_payment
+  - action_confirm_order
+  - action_validate_name
+  - action_save_user_name
+  
+  # Utterances (Rasa finds these, but good to list)
+  - utter_greet
+  - utter_goodbye
+  - utter_thank
+  - utter_ask_user_name
+  - utter_confirm_name
+  - utter_explain_why_name
+  - utter_ask_delivery_phone_number

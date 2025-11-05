@@ -4,7 +4,9 @@ Loads environment variables and provides configuration settings.
 """
 
 import os
-from typing import Optional
+from enum import Enum
+from pathlib import Path
+from typing import List, Optional
 
 from dotenv import load_dotenv
 
@@ -12,8 +14,76 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
+class _ITENT_VARIATIONS(Enum):
+    FAILED_ACTION = "failed_action"
+    ADD_TO_CART = "add_to_cart"
+    GREET = "greet"
+    AFFIRM = "affirm"
+    GOODBYE = "goodbye"
+    THANK = "thank"
+    DENY = "deny"
+    BROWSE_RESTAURANT = "browse_restaurants"
+    BROWSE_MENU = "browse_menu"
+    BROWSE_BY_CUISINE = "browse_by_cuisine"
+    SEARCH_BY_FOOD_NAME = "search_by_food_name"
+    SEARCH_WITH_DIETARY_PREFERENCE = "search_with_dietary_preference"
+    SEARCH_BY_PRICE = "search_by_price"
+    SEARCH_COMBINED_FILTERS = "search_combined_filters"
+    ASK_RESTAURANT_INFO = "ask_restaurant_info"
+    ASK_ITEM_SELECTION = "ask_item_selection"
+    CHECKOUT = "checkout"
+    ASK_ADDRESS = "ask_address"
+    CONFIR_ORDER = "confirm_order"
+    EMPTY_CART_CHECKOUT = "empty_cart_checkout"
+    PHONE_REFUSAL = "phone_refusal"
+    PHONE_EXPLANATION = "phone_explanation"
+    ASK_PHONE = "ask_phone"
+    ASK_WHY_NAME = "ask_why_name"
+    PROVIDE_NAME = "provide_name"
+    ASK_PAYMENT_METHODS = "ask_payment_methods"
+    PROVIDE_DELIVERY_ADDRESS = "provide_delivery_address"
+    VIEW_CART = "view_cart"
+
+
 class Config:
     """Central configuration class for the bot."""
+
+    BASE_DIR = Path(__file__).parent.parent
+    MODELS_DIR = BASE_DIR / "models"
+    DATA_DIR = BASE_DIR / "data"
+    CONVERSATIONS_DIR = BASE_DIR / "conversations"
+
+    # Rasa Configuration
+    RASA_MODEL_PATH: str = os.getenv(
+        "RASA_MODEL_PATH", str(MODELS_DIR / "20251104-220827-simple-cabin.tar.gz")
+    )  # Update with your model name
+    RASA_CONFIDENCE_THRESHOLD: float = (
+        0.6  # Minimum confidence for intent classification
+    )
+    LLM_MODEL = "google/gemini-2.0-flash-exp:free"
+    LLM_TEMPERATURE = 0.7
+
+    USE_LLM_FALLBACK: bool = os.getenv("USE_LLM_FALLBACK", "true").lower() == "true"
+
+    # Session Management
+    SESSION_TIMEOUT_MINUTES = 30
+    MAX_CART_ITEMS = 50
+
+    # Conversation Logging
+    ENABLE_CONVERSATION_LOGGING = True
+    CONVERSATION_LOG_PATH = str(CONVERSATIONS_DIR / "conversations.jsonl")
+
+    # Intent Handling
+    INTENT_CONFIDENCE_THRESHOLD = 0.5
+    MAX_SEARCH_RESULTS = 10
+
+    # Database Validation
+    STRICT_DATABASE_MODE = True  # Only respond with actual database items
+    FUZZY_MATCH_THRESHOLD = 0.6  # For food name matching
+
+    # Response Generation
+    MAX_RESPONSE_LENGTH = 500
+    INCLUDE_EMOJIS = True
 
     # Telegram Configuration
     TELEGRAM_BOT_TOKEN: str = os.getenv("TELEGRAM_BOT_TOKEN", "")
@@ -63,6 +133,12 @@ class Config:
     MENU_ITEMS_COLLECTION: str = "menuItems"
     ORDERS_COLLECTION: str = "orders"
     USERS_COLLECTION: str = "users"
+
+    # Text Matching Settings
+    FUZZY_MATCH_THRESHOLD = 0.75  # Lower threshold for better matches
+    FUZZY_MATCH_ENABLED = True
+
+    ITENT_VARIATIONS = _ITENT_VARIATIONS
 
     @classmethod
     def validate(cls) -> bool:

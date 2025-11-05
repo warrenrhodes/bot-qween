@@ -1,7 +1,10 @@
-import logging
 from typing import Any, Dict, List, Optional
 
-logger = logging.getLogger(__name__)
+from config.config import Config
+from config.logger import get_logger
+from utils.text_utils import fuzzy_match
+
+logger = get_logger(__name__)
 
 
 class Database:
@@ -228,16 +231,21 @@ class Database:
                     continue
 
                 # Filter by restaurant cuisine type (if specified)
-                if cuisine and cuisine.lower() not in [
-                    c.lower() for c in restaurant.get("cuisineType", [])
-                ]:
+                if cuisine and not any(
+                    fuzzy_match(cuisine, c, Config.FUZZY_MATCH_THRESHOLD)
+                    for c in restaurant.get("cuisineType", [])
+                ):
                     continue
 
                 # Filter by individual item foodType (if specified)
-                if food_type and food_type.lower() != item.get("foodType", "").lower():
+                if food_type and not fuzzy_match(
+                    food_type, item.get("foodType", ""), Config.FUZZY_MATCH_THRESHOLD
+                ):
                     continue
 
-                if food_name and food_name.lower() not in item["foodName"].lower():
+                if food_name and not fuzzy_match(
+                    food_name, item["foodName"], Config.FUZZY_MATCH_THRESHOLD
+                ):
                     continue
 
                 results.append(

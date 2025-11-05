@@ -1,15 +1,16 @@
 import difflib
-import logging
 from typing import Any, Dict, List, Optional, Set
 
 from actions.cart_service import CartService
 from actions.order_service import OrderService
 from actions.response_generator import ResponseGenerator
 from config.config import Config
+from config.logger import get_logger
 from database.database import Database
 from database.models import UserSession
+from utils.state_machine import checkout_manager
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 class IntentHandler:
@@ -32,11 +33,11 @@ class IntentHandler:
         self, intent: str, entities: Dict, session: UserSession, message: str
     ) -> str:
         """Route to appropriate intent handler"""
-        logger.info(f"Handling intent: {intent}")
+        print(f"Handling intent: {intent}")
 
         # Special handling for deny intent when user has items in cart
         if (
-            intent == "deny"
+            intent == Config.ITENT_VARIATIONS.DENY.value
             and session.cart
             and session.state in ["BROWSING", "INITIAL"]
         ):
@@ -45,14 +46,23 @@ class IntentHandler:
             return "Great! Let's get your contact information. What's your phone number for order confirmation and delivery updates?"
 
         handlers = {
-            "greeting": self.handle_greeting,
-            "search_menu": self.handle_search_menu,
-            "add_to_cart": self.handle_add_to_cart,
-            "view_cart": self.handle_view_cart,
-            "checkout": self.handle_checkout,
+            Config.ITENT_VARIATIONS.GREET.value: self.handle_greeting,
+            Config.ITENT_VARIATIONS.BROWSE_MENU.value: self.handle_search_menu,
+            Config.ITENT_VARIATIONS.ADD_TO_CART.value: self.handle_add_to_cart,
+            Config.ITENT_VARIATIONS.VIEW_CART.value: self.handle_view_cart,
+            Config.ITENT_VARIATIONS.CHECKOUT.value: self.handle_checkout,
             "modify_order": self.handle_modify_order,
             "complaint": self.handle_complaint,
             "general_question": self.handle_general_question,
+            "affirm": """How can I he? 😊
+
+        Try:
+        • "Show menu"
+        • "Vegetarian options"
+        • "Add pizza to cart"
+        • "View cart"
+        • "Checkout"
+        """,
         }
 
         handler = handlers.get(intent, self.handle_general_question)
@@ -64,19 +74,24 @@ class IntentHandler:
         logger.info("Handling greeting")
         session.state = "BROWSING"
 
+        restaurants = self.db.get_all_restaurants()
+        if not restaurants:
+            logger.error("No restaurants found in database")
+            return "Hi! Our system is currently being updated. Please try again in a few minutes."
+
         data = {
-            "restaurant_count": len(self.db.get_all_restaurants()),
+            "restaurant_count": len(restaurants),
             "available_cuisines": list(
                 {
                     cuisine
-                    for rest in self.db.get_all_restaurants().values()
+                    for rest in restaurants.values()
                     for cuisine in rest.get("cuisineType", [])
                 }
             ),
         }
 
         return self.response_gen.generate_response(
-            "greeting", data, message, session.state
+            Config.ITENT_VARIATIONS.GREET.value, data, message, session.state
         )
 
     def handle_search_menu(
@@ -99,7 +114,10 @@ class IntentHandler:
                 filters["max_price"] = entities["price_range"]
 
         if entities.get("food_name"):
-            filters["food_name"] = entities["food_name"]
+            food_name = entities["food_name"]
+            if isinstance(food_name, list):
+                food_name = food_name[0] if food_name else ""
+            filters["food_name"] = food_name
 
         if entities.get("cuisine_type"):
             filters["cuisine"] = entities["cuisine_type"]
@@ -113,20 +131,27 @@ class IntentHandler:
             "filters_applied": filters,
         }
 
-        return self.response_gen.generate_response("search_menu", data, message)
+        return self.response_gen.generate_response(
+            Config.ITENT_VARIATIONS.BROWSE_MENU.value, data, message
+        )
 
     def handle_add_to_cart(
         self, entities: Dict, session: UserSession, message: str
     ) -> str:
-        logger.info(f"Handling add to cart with entities: {entities}")
+        print(f"Handling add to cart with entities: {entities}")
 
         # Check if user is done adding items ("No" response)
-        if message.lower() in {"no", "non", "that's all", "done"}:
-            session.state = "AWAITING_PHONE"
-            return "Great! Let's get your contact information. What's your phone number for order confirmation and delivery updates?"
+        if message.lower() in {"no", "non", "that's all", "done", "nothing else"}:
+            if session.cart:  # Only proceed to checkout if cart has items
+                session.state = "AWAITING_PHONE"
+                return "Great! Let's get your contact information. What's your phone number for order confirmation and delivery updates?"
+            else:
+                return "Your cart is empty! Would you like to see our menu?"
 
         # Need to identify item from context or search
         food_name = entities.get("food_name", "")
+        if isinstance(food_name, list):
+            food_name = food_name[0] if food_name else ""
         quantity = entities.get("quantity", 1)
 
         if not food_name:
@@ -157,7 +182,10 @@ class IntentHandler:
 
         if not success:
             return self.response_gen.generate_response(
-                "add_to_cart_failed", {"item_name": food_name}, message, session.state
+                Config.ITENT_VARIATIONS.FAILED_ACTION.value,
+                {"item_name": food_name},
+                message,
+                session.state,
             )
         cart_total = self.cart_service.get_cart_total(session)
         data = {
@@ -167,7 +195,7 @@ class IntentHandler:
             "cart_size": len(session.cart),
         }
         return self.response_gen.generate_response(
-            "add_to_cart_success", data, message, session.state
+            Config.ITENT_VARIATIONS.ADD_TO_CART.value, data, message, session.state
         )
 
     def handle_view_cart(
@@ -193,7 +221,9 @@ class IntentHandler:
             "total": cart_total,
         }
 
-        return self.response_gen.generate_response("view_cart", data, message)
+        return self.response_gen.generate_response(
+            Config.ITENT_VARIATIONS.VIEW_CART.value, data, message
+        )
 
     def handle_checkout(
         self, entities: Dict, session: UserSession, message: str
@@ -202,89 +232,68 @@ class IntentHandler:
 
         if not session.cart:
             return self.response_gen.generate_response(
-                "empty_cart_checkout", {}, message, session.state
+                Config.ITENT_VARIATIONS.EMPTY_CART_CHECKOUT.value,
+                {},
+                message,
+                session.state,
             )
 
-        # Streamlined checkout flow
+        # Start checkout if in BROWSING state
         if session.state == "BROWSING":
-            session.state = "AWAITING_PHONE"
-            return self.response_gen.generate_response(
-                "ask_phone", {}, message, session.state
-            )
-
-        elif session.state == "AWAITING_PHONE":
-            # Check if user is refusing to provide phone number
-            if message.lower() in {
-                "no",
-                "nope",
-                "non",
-                "refuse",
-                "don't want",
-                "not giving",
-            }:
-                session.state = "BROWSING"  # Reset to browsing state
-                return self.response_gen.generate_response(
-                    "phone_refusal", {}, message, session.state
-                )
-
-            # Check if user is asking why phone number is needed
-            if any(
-                word in message.lower()
-                for word in ["why", "important", "necessary", "need"]
-            ):
-                return self.response_gen.generate_response(
-                    "phone_explanation", {}, message, session.state
-                )
-
-            session.user_number = message.strip()
-            session.state = "AWAITING_ADDRESS"
-            return self.response_gen.generate_response(
-                "ask_address", {}, message, session.state
-            )
-
-        elif session.state == "AWAITING_ADDRESS":
-            session.delivery_address = message.strip()
-            session.state = "AWAITING_PAYMENT_METHOD"
-            data = {"payment_methods": Config.PAYMENT_METHODS}
-            return self.response_gen.generate_response(
-                "ask_payment_method", data, message
-            )
-
-        elif session.state == "AWAITING_PAYMENT_METHOD":
-            # Extract payment method
-            msg_lower = message.lower()
-            if "mtn" in msg_lower:
-                session.payment_method = "MTN Mobile Money"
-            elif "orange" in msg_lower:
-                session.payment_method = "Orange Money"
+            success, response = checkout_manager.start_checkout(session)
+            if success:
+                return response
             else:
-                return "Please choose either MTN Mobile Money or Orange Money."
+                return response
 
-            session.state = "AWAITING_PAYMENT_NUMBER"
-            return f"Please provide your {session.payment_method} phone number:"
+        # Handle phone number input
+        elif session.state == "AWAITING_PHONE":
+            success, response = checkout_manager.handle_phone_input(session, message)
+            return response
 
+        # Handle address input
+        elif session.state == "AWAITING_ADDRESS":
+            success, response = checkout_manager.handle_address_input(session, message)
+            return response
+
+        # Handle payment method selection
+        elif session.state == "AWAITING_PAYMENT_METHOD":
+            success, response = checkout_manager.handle_payment_method_input(
+                session, message
+            )
+            return response
+
+        # Handle payment number
         elif session.state == "AWAITING_PAYMENT_NUMBER":
-            session.payment_number = message
-            session.state = "CONFIRMING_ORDER"
+            success, response = checkout_manager.handle_payment_number_input(
+                session, message
+            )
 
-            # Show order summary
-            cart_total = self.cart_service.get_cart_total(session)
-            data = {
-                "user_name": session.user_name,
-                "user_number": session.user_number,
-                "delivery_address": session.delivery_address,
-                "payment_method": session.payment_method,
-                "payment_number": session.payment_number,
-                "cart": session.cart,
-                "total": cart_total,
-            }
-            return self.response_gen.generate_response("confirm_order", data, message)
+            if success:
+                # Show order summary
+                cart_total = self.cart_service.get_cart_total(session)
+                data = {
+                    "user_name": session.user_name,
+                    "user_number": session.user_number,
+                    "delivery_address": session.delivery_address,
+                    "payment_method": session.payment_method,
+                    "payment_number": session.payment_number,
+                    "cart": session.cart,
+                    "total": cart_total,
+                }
+                return self.response_gen.generate_response(
+                    "confirm_order", data, message
+                )
+            else:
+                return response
 
+        # Handle order confirmation
         elif session.state == "CONFIRMING_ORDER":
-            if any(
-                word in message.lower()
-                for word in ["yes", "confirm", "ok", "correct", "proceed"]
-            ):
+            success, response, should_submit = (
+                checkout_manager.handle_order_confirmation(session, message)
+            )
+
+            if should_submit:
                 # Submit order
                 result = self.order_service.submit_order(session)
 
@@ -304,8 +313,7 @@ class IntentHandler:
                     session.state = "BROWSING"
                     return f"Sorry, there was an error processing your order: {result.get('error')}. Please try again."
             else:
-                session.state = "BROWSING"
-                return "Order cancelled. Your cart is still saved. Let me know when you're ready to checkout!"
+                return response
 
         return "Let's proceed with checkout. What's your name?"
 
@@ -317,6 +325,8 @@ class IntentHandler:
         # Check if they want to remove something
         if any(word in message.lower() for word in ["remove", "delete", "cancel"]):
             food_name = entities.get("food_name", "")
+            if isinstance(food_name, list):
+                food_name = food_name[0] if food_name else ""
             if not food_name:
                 return "What would you like to remove from your cart?"
 
@@ -327,7 +337,7 @@ class IntentHandler:
                         self.cart_service.remove_from_cart(
                             session, rest_cart.restaurant_id, item.menu_item_id
                         )
-                        return f"✅ Removed {item.food_name} from your cart."
+                        return f"âœ… Removed {item.food_name} from your cart."
 
             return f"I couldn't find '{food_name}' in your cart."
         return "Would you like to add or remove items from your cart?"

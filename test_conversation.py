@@ -3,6 +3,8 @@
 Simple test script to simulate the improved conversation flow
 """
 
+import asyncio
+
 from actions.cart_service import CartService
 from actions.intent_handler import IntentHandler
 from actions.nlp_processor import NLPProcessor
@@ -12,7 +14,7 @@ from database.database import Database
 from database.models import UserSession
 
 
-def interactive_conversation():
+async def interactive_conversation():
     """Interactive terminal-based chatbot for testing"""
 
     # Initialize components
@@ -54,31 +56,17 @@ def interactive_conversation():
                 continue
 
             # Process the message
-            classification = nlp.process_message(user_input, session.context)
-
-            print(
-                f"🔍 Debug - Intent: {classification.intent} (confidence: {classification.confidence:.3f})"
+            intent, confidence, entities = await nlp.process_message(
+                user_input, session.context
             )
+
+            print(f"🔍 Debug - Intent: {intent} (confidence: {confidence:.3f})")
             print(
                 f"🔍 Debug - Session state: {session.state}, Cart items: {len(session.cart) if session.cart else 0}"
             )
 
-            # Debug: Show what cuisine search found
-            if "cameroun" in user_input.lower() or "cameroonian" in user_input.lower():
-                # Test the search directly
-                cameroon_items = intent_handler._search_menu_items_by_food_type(
-                    "Cameroon"
-                )
-                print(f"🔍 Debug - Found {len(cameroon_items)} Cameroon items:")
-                for item_data in cameroon_items:
-                    item = item_data["item"]
-                    available = item.get("isAvailable", True)
-                    print(f"   - {item['foodName']} (available: {available})")
-
             # Handle message through intent handler
-            response = intent_handler.handle(
-                classification.intent, classification.entities, session, user_input
-            )
+            response = intent_handler.handle(intent, entities, session, user_input)
 
             print(f"🤖 Bot: {response}")
 
@@ -92,4 +80,4 @@ def interactive_conversation():
 
 
 if __name__ == "__main__":
-    interactive_conversation()
+    asyncio.run(interactive_conversation())

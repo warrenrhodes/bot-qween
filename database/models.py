@@ -48,3 +48,7 @@ class UserSession:
             "paymentMethod": self.payment_method
         }
 
+
+
+
+

@@ -5,7 +5,62 @@ rules:
   steps:
   - intent: goodbye
   - action: utter_goodbye
-- rule: Handle search menu requests
+
+- rule: Handle thanks
   steps:
-  - intent: search_menu
-  - action: action_search_menu
+  - intent: thank
+  - action: utter_thank
+
+- rule: Escalate to a human
+  steps:
+  - intent: escalate_to_human
+  - action: action_escalate_to_human
+
+- rule: Explain why name is needed
+  steps:
+  - intent: ask_why_name
+  - action: utter_explain_why_name
+  - action: utter_ask_user_name
+
+- rule: Answer payment methods question
+  steps:
+  - intent: ask_payment_methods
+  - action: action_payment
+
+- rule: Handle cart total request
+  steps:
+  - intent: ask_total
+  - action: action_view_cart
+
+- rule: Handle restaurant info request
+  steps:
+  - intent: ask_restaurant_info
+  - action: action_search_food
+
+- rule: Handle dish info request
+  steps:
+  - intent: ask_about_dish
+  - action: action_search_food
+
+- rule: Handle opening hours request
+  steps:
+  - intent: ask_opening_hours
+  - action: action_search_food
+
+- rule: Handle delivery options request
+  steps:
+  - intent: ask_delivery_options
+  - action: action_search_food
+
+- rule: Handle cooking time request
+  steps:
+  - intent: ask_cooking_time
+  - action: action_search_food
+
+# ============================================================================
+# 4. REMOVED RULES (IMPORTANT)
+# ============================================================================
+
+# - rule: Handle search menu requests  --> REMOVED (intent 'search_menu' no longer exists)
+# - rule: Handle affirmative response --> REMOVED (Too broad, breaks stories/forms)
+# - rule: Handle negative response   --> REMOVED (Too broad, breaks stories/forms)

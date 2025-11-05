@@ -1,12 +1,8 @@
-# ============================================================================
-# FILE: data/nlu.yml - Comprehensive NLU Training Data
-# ============================================================================
-
 version: "3.1"
 
 nlu:
 # ============================================================================
-# 1. GREETING & CONVERSATION STARTERS (10% of interactions)
+# 1. GREETING & GENERAL CONVERSATION
 # ============================================================================
 - intent: greet
   examples: |
@@ -19,7 +15,6 @@ nlu:
     - hey there
     - hi there
     - what's up
-    - wassup
     - yo
     - bonjour
     - salut
@@ -31,9 +26,100 @@ nlu:
     - cc
     - hello 👋
     - hi 😊
+    - morning!
+    - evening
+    - what's new
+    - howdy
+    - ola
+
+- intent: thank
+  examples: |
+    - thanks
+    - thank you
+    - thanks a lot
+    - thank you so much
+    - appreciate it
+    - merci
+    - merci beaucoup
+    - merci bien
+    - c'est gentil
+    - thanks for the help
+    - much appreciated
+    - I am thankful
+    - cool, thanks
+
+- intent: goodbye
+  examples: |
+    - bye
+    - goodbye
+    - see you
+    - talk to you later
+    - au revoir
+    - à plus tard
+    - bye bye
+    - ciao
+    - take care
+    - good night
+    - later alligator
+
+- intent: affirm
+  examples: |
+    - yes
+    - yeah
+    - yep
+    - correct
+    - right
+    - exactly
+    - sure
+    - ok
+    - okay
+    - oui
+    - d'accord
+    - c'est ça
+    - absolutely
+    - affirmative
+    - that is correct
+
+- intent: deny
+  examples: |
+    - no
+    - nope
+    - nah
+    - not really
+    - wrong
+    - incorrect
+    - non
+    - pas ça
+    - non merci
+    - certainly not
+    - I don't think so
+    - absolutely not
+
+- intent: provide_name
+  examples: |
+    - my name is [John](name)
+    - I am [Sarah](name)
+    - it's [Mike](name)
+    - please call me [Lisa](name)
+    - my name's [Peter](name)
+    - I am [David](name)
+    - name's [Emma](name)
+    - [Marc](name) here
+    - je suis [Chloe](name)
+    - c'est [Luc](name)
+
+- intent: ask_why_name
+  examples: |
+    - why do you need my name
+    - what do you need my name for
+    - why should i give you my name
+    - is my name necessary
+    - do i have to give my name
+    - why do you ask for my name
+    - tell me why you need my name
 
 # ============================================================================
-# 2. BROWSE & EXPLORE (25% of interactions)
+# 2. BROWSE & SEARCH (Menu Discovery)
 # ============================================================================
 
 - intent: browse_restaurants
@@ -45,17 +131,15 @@ nlu:
     - show restaurant list
     - what places can I order from
     - where can I order food
-    - show me all restaurants
     - restaurants near me
     - available restaurants
     - quels restaurants
     - liste des restaurants
     - montrez-moi les restaurants
     - restaurants disponibles
-    - I want to see restaurants
-    - let me see the restaurants
-    - give me restaurant options
     - show restaurants please
+    - I want to see the list of restaurants
+    - search for restaurants
 
 - intent: browse_menu
   examples: |
@@ -64,11 +148,8 @@ nlu:
     - what's on the menu
     - menu please
     - let me see the menu
-    - what can I order
     - what food do you have
     - show available food
-    - what's available
-    - food options
     - display menu
     - menu
     - voir le menu
@@ -76,48 +157,84 @@ nlu:
     - qu'est-ce que vous avez
     - carte s'il vous plaît
     - show everything
-    - what can I eat
     - full menu
     - complete menu
-    - I want to eat {food_name}
-    - show me food like {food_name}
-    - do you have something like {food_name}
-    - is there any {food_name}
-    - I'd like to order {food_name}
-    - find me {food_name}
-    - search for {food_name}
-    - looking for {food_name}
-    - anything similar to {food_name}
-    - do you serve {food_name}
-    - find dishes like {food_name}
-    - cherche {food_name}
-    - je veux {food_name}
-    - cherche [pates](food_name)
-    - cherche [salade](food_name)
-    - search [chicken](food_name)
-    - search [vegetables](food_name)
-    - search [fish](food_name)
-    - search [meat](food_name)
-    - find [pasta](food_name)
-    - find [salad](food_name)
-    - looking for [rice](food_name)
+    - I want to see the dishes you have
+    - show me items
+    - show me the full list of food
+    - look up food
+    - find dishes
+    - food
+    - meals
+    - dishes
+    - eat
+    - cuisine
+    - dining
+    - foods
+    - meal
+    - dish
+    - plats
+    - nourriture
+    - repas
+    - feed me
+    - what food
+    - foods available
+    - cuisine options
+    - meal choices
+    - dish selection
+    - food selection
+    - what's cooking
+    - what do you recommend
+    - what's good here
+    - best dishes
+    - most popular items
+    - what do people usually order
+    - what's your specialty
+    - chef's recommendation
+    - what should I try
+    - surprise me
+    - what's trending
+    - top rated dishes
+    - customer favorites
+    - what sells the most
+    - qu'est-ce que vous recommandez
+    - quel est le meilleur plat
+    - spécialité de la maison
+    - plat populaire
+    - I don't know what to order
+    - help me choose
+    - what's delicious
+    - what's tasty
+    - best value for money
+    - most ordered item
+    - what do you propose
+    - propose your best dishes
+    - propose me something good
+    - what would you propose
+    - suggest a meal
 
-- intent: browse_by_category
+- intent: search_by_food_name
   examples: |
-    - show me [breakfast](food_category) options
-    - I want [lunch](food_category)
-    - what [dinner](food_category) do you have
-    - show [appetizers](food_category)
-    - [desserts](food_category) please
-    - what [drinks](food_category) are available
-    - show me [main dishes](food_category)
-    - I want to see [side dishes](food_category)
-    - [snacks](food_category) menu
-    - show [soups](food_category)
-    - display [salads](food_category)
-    - [starters](food_category) options
-    - show me [platters](food_category)
-    - what [grilled items](food_category) do you have
+    - I want to eat [pizza](food_name)
+    - show me food like [pasta](food_name)
+    - do you have something like [koki](food_name)
+    - is there any [ogbono](food_name)
+    - find me [chicken](food_name)
+    - search for [gambas](food_name)
+    - looking for [fish](food_name)
+    - anything similar to [ndole](food_name)
+    - do you serve [beignet](food_name)
+    - find dishes like [fufu](food_name)
+    - cherche [pates](food_name)
+    - je veux [salade](food_name)
+    - search [meat](food_name)
+    - find [rice](food_name)
+    - what kind of [stew](food_name) do you have
+    - I need [pizza](food_name) on the menu
+    - look for [plantain](food_name) dishes
+    - search for [cassava]
+    - do you sell [yam]
+    - cherche [viande](food_name)
 
 - intent: browse_by_cuisine
   examples: |
@@ -136,9 +253,11 @@ nlu:
     - nourriture [traditionnelle](cuisine_type)
     - [Asian](cuisine_type) food
     - [Mediterranean](cuisine_type) dishes
+    - what kind of [local] food do you offer
+    - is [Italian] food available
 
 # ============================================================================
-# 3. SEARCH WITH FILTERS (20% of interactions)
+# 3. SEARCH WITH FILTERS
 # ============================================================================
 
 - intent: search_with_dietary_preference
@@ -183,93 +302,24 @@ nlu:
     - économique
     - bon marché
     - I have [15000](price_range) XAF budget
-    - under [20000](price_range) francs
+    - max price [20000](price_range) francs
+    - anything for [1000](price_range)
+    - meals that are not too pricey
 
 - intent: search_combined_filters
   examples: |
     - show me [vegetarian](dietary_preference) [pizza](food_name) under [5000](price_range)
     - [cheap](price_filter) [Cameroonian](cuisine_type) food
     - [vegan](dietary_preference) [Italian](cuisine_type) dishes
-    - [affordable](price_filter) [breakfast](food_category) options
-    - [expensive](price_filter) [dinner](food_category) [Continental](cuisine_type)
     - [vegetarian](dietary_preference) under [3000](price_range) XAF
-    - [traditional](cuisine_type) [lunch](food_category) under [10000](price_range)
     - [halal](dietary_preference) [chicken](food_name) dishes
     - [gluten-free](dietary_preference) [pasta](food_name)
     - show [local](cuisine_type) [vegetarian](dietary_preference) food under [5000](price_range)
+    - do you have [cheap](price_filter) [Italian](cuisine_type) [soup](food_name)
+    - looking for [fish](food_name) that is [pescatarian](dietary_preference)
 
 # ============================================================================
-# 4. GET SUGGESTIONS & RECOMMENDATIONS (15% of interactions)
-# ============================================================================
-
-- intent: ask_suggestion
-  examples: |
-    - what do you recommend
-    - what's good here
-    - best dishes
-    - most popular items
-    - what do people usually order
-    - what's your specialty
-    - chef's recommendation
-    - what should I try
-    - I don't know what to order
-    - surprise me
-    - what's trending
-    - top rated dishes
-    - customer favorites
-    - what sells the most
-    - qu'est-ce que vous recommandez
-    - quel est le meilleur plat
-    - spécialité de la maison
-    - plat populaire
-    - I'm hungry, help me choose
-    - what's delicious
-    - what's tasty
-    - best value for money
-    - most ordered item
-
-- intent: ask_suggestion_by_mood
-  examples: |
-    - I want something [spicy](taste_preference)
-    - something [light](portion_preference)
-    - I'm very hungry, something [filling](portion_preference)
-    - [heavy](portion_preference) meal please
-    - something [sweet](taste_preference)
-    - [savory](taste_preference) food
-    - not too [spicy](taste_preference)
-    - [mild](taste_preference) dishes
-    - something [crunchy](texture_preference)
-    - [soft](texture_preference) food
-    - [hot](temperature_preference) meal
-    - [cold](temperature_preference) food
-    - something [fresh](freshness_preference)
-    - [comfort food](mood)
-    - [healthy](health_preference) options
-    - I want to eat [light](portion_preference)
-    - je veux quelque chose de [léger](portion_preference)
-    - [épicé](taste_preference) s'il vous plaît
-    - pas trop [piquant](taste_preference)
-
-- intent: ask_by_occasion
-  examples: |
-    - what's good for [breakfast](meal_time)
-    - [lunch](meal_time) recommendation
-    - [dinner](meal_time) suggestions
-    - what's good for a [date](occasion)
-    - [family](occasion) meal
-    - [party](occasion) food
-    - food for [kids](target_audience)
-    - meal for [2 people](serving_size)
-    - food for [one person](serving_size)
-    - [quick](time_constraint) meal
-    - something [fast](time_constraint)
-    - I'm in a [hurry](time_constraint)
-    - [celebration](occasion) meal
-    - [romantic](occasion) dinner
-    - food for [sharing](sharing_preference)
-
-# ============================================================================
-# 5. RESTAURANT DETAILS & INFORMATION (10% of interactions)
+# 5. RESTAURANT DETAILS & INFORMATION
 # ============================================================================
 
 - intent: ask_restaurant_info
@@ -282,20 +332,9 @@ nlu:
     - what kind of restaurant is [VIP](restaurant_name)
     - information sur [VIP](restaurant_name)
     - détails du restaurant [Spreeloop](restaurant_name)
-
-- intent: ask_restaurant_rating
-  examples: |
-    - what's the rating of [VIP](restaurant_name)
-    - how good is [Spreeloop](restaurant_name)
-    - reviews for [Italian Dream](restaurant_name)
-    - is [VIP](restaurant_name) good
-    - best rated restaurant
-    - highest rating
-    - customer reviews
-    - restaurant ratings
-    - which restaurant has best reviews
-    - quelle est la note de [VIP](restaurant_name)
-    - avis clients
+    - what is the address of [VIP]
+    - where is [Italian Dream] located
+    - do you have a phone number for [Spreeloop]
 
 - intent: ask_delivery_options
   examples: |
@@ -313,6 +352,8 @@ nlu:
     - vous livrez
     - à emporter
     - sur place possible
+    - what are my options for getting the food
+    - is there an option to eat in
 
 - intent: ask_cooking_time
   examples: |
@@ -328,6 +369,8 @@ nlu:
     - combien de temps
     - temps de préparation
     - c'est rapide
+    - what's the ETA on my order
+    - how soon can I get this
 
 - intent: ask_opening_hours
   examples: |
@@ -343,41 +386,48 @@ nlu:
     - heures d'ouverture
     - vous êtes ouvert
     - horaires
+    - what are your hours of operation
+    - are you closed for lunch
+
+- intent: ask_about_dish
+  examples: |
+    - what is [koki](food_name)
+    - tell me about [ogbono](food_name)
+    - what's in [gambas](food_name)
+    - ingredients of [pizza](food_name)
+    - describe [ndole](food_name)
+    - how is [eru](food_name) prepared
+    - c'est quoi [koki](food_name)
+    - ingrédients de [pizza](food_name)
+    - how is [fufu](food_name) made
+    - what are the main components of [plantain]
 
 # ============================================================================
-# 6. CART & ORDER MANAGEMENT (20% of interactions)
+# 6. CART & ORDER MANAGEMENT
 # ============================================================================
 
 - intent: add_to_cart
   examples: |
     - add [pizza](food_name) to cart
     - I want [2](quantity) [koki](food_name)
-    - add that to my order
     - I'll take the [gambas](food_name)
     - put [3](quantity) of those in my cart
     - add [1](quantity) [ogbono](food_name)
     - I want [pizza](food_name)
     - get me [2](quantity) [beignet](food_name)
-    - add to cart
     - I'll order [gambas](food_name)
     - [5](quantity) [pizza](food_name) please
     - order [koki](food_name)
     - ajouter [pizza](food_name) au panier
     - je prends [2](quantity) [koki](food_name)
-    - add it
-    - add this
-    - I want this
-    - give me [pizza](food_name)
-    - [chicken](food_name) x[3](quantity)
-
-- intent: add_multiple_items
-  examples: |
-    - add [2](quantity) [pizza](food_name) and [1](quantity) [koki](food_name)
-    - I want [pizza](food_name), [koki](food_name) and [gambas](food_name)
-    - add [3](quantity) [pizza](food_name) plus [2](quantity) [drinks](food_name)
-    - give me [chicken](food_name) with [rice](food_name)
-    - [pasta](food_name) and [salad](food_name)
-    - [2](quantity) [main dishes](food_category) and [1](quantity) [dessert](food_category)
+    - add this to my order
+    - I'd like [3](quantity) of the [stew](food_name)
+    - can I get [1](quantity) [salad](food_name)
+    - add [fish](food_name)
+    - I want [4](quantity) portions of [rice](food_name)
+    - put [rice](food_name) and [chicken](food_name) in the cart
+    - I'll have the [fufu](food_name)
+    - just add it
 
 - intent: view_cart
   examples: |
@@ -397,6 +447,7 @@ nlu:
     - résumé de commande
     - show basket
     - my basket
+    - tell me what's in the basket
 
 - intent: modify_cart_quantity
   examples: |
@@ -409,6 +460,10 @@ nlu:
     - modifier la quantité
     - augmenter à [3](quantity)
     - réduire à [1](quantity)
+    - I want [2](quantity) of the [salad](food_name) instead of one
+    - change the amount of [rice](food_name) to [4](quantity)
+    - make the [stew](food_name) [2](quantity) portions
+    - increase the [quantity] of [fish](food_name)
 
 - intent: remove_from_cart
   examples: |
@@ -426,6 +481,8 @@ nlu:
     - enlever du panier
     - retirer [koki](food_name)
     - vider le panier
+    - take out the [rice](food_name) I added
+    - I don't want the [salad](food_name) anymore
 
 - intent: ask_total
   examples: |
@@ -441,9 +498,11 @@ nlu:
     - combien ça coûte
     - prix total
     - montant
+    - what is the final cost
+    - tell me the price
 
 # ============================================================================
-# 7. CHECKOUT & PAYMENT (10% of interactions)
+# 7. CHECKOUT & PAYMENT
 # ============================================================================
 
 - intent: checkout
@@ -457,7 +516,6 @@ nlu:
     - checkout now
     - proceed
     - pay now
-    - confirm order
     - je veux payer
     - passer commande
     - finaliser
@@ -465,6 +523,28 @@ nlu:
     - let's order
     - finish order
     - done shopping
+    - make the order
+    - order now
+    - submit order
+    - process my order
+    - complete order
+    - execute order
+
+- intent: confirm_order
+  examples: |
+    - yes, confirm my order
+    - confirm
+    - place the order
+    - yes, that's correct
+    - order looks good
+    - proceed with the order
+    - everything is correct
+    - confirm and place order
+    - yes, go ahead
+    - validate my order
+    - I confirm the order
+    - confirm order now
+    - go ahead and send it
 
 - intent: ask_payment_methods
   examples: |
@@ -479,18 +559,40 @@ nlu:
     - moyens de paiement
     - comment payer
     - vous acceptez [MTN](payment_method)
+    - do you accept credit card
+    - is bank transfer an option
+    - what ways can I pay
+
+- intent: confirm_payment
+  examples: |
+    - payment confirmed
+    - yes, I've paid
+    - payment sent
+    - paid
+    - money transferred
+    - payment completed
+    - transaction done
+    - payment verified
+    - transfer complete
+    - payment successful
+    - I have paid already
+    - the payment is finished
 
 - intent: provide_delivery_address
   examples: |
-    - deliver to [Douala Akwa](location)
+    - deliver to [Douala Akwa](address)
     - my address is [123 Main Street](address)
-    - send to [Bonapriso](location)
-    - delivery address [Bonamoussadi](location)
-    - livrer à [Akwa](location)
+    - send to [Bonapriso](address)
+    - delivery address [Bonamoussadi](address)
+    - livrer à [Akwa](address)
     - adresse de livraison
+    - the delivery location is [Yaounde Bastos]
+    - my place is [Bonaberi]
+    - deliver it to this address
+    - this is my location [address]
 
 # ============================================================================
-# 8. ISSUES & COMPLAINTS (5% of interactions)
+# 8. ISSUES & COMPLAINTS
 # ============================================================================
 
 - intent: complaint_wrong_order
@@ -503,6 +605,9 @@ nlu:
     - ce n'est pas ce que j'ai commandé
     - erreur de commande
     - mauvais plat
+    - I received the wrong food
+    - the items are incorrect
+    - this is a mistake
 
 - intent: complaint_quality
   examples: |
@@ -516,6 +621,10 @@ nlu:
     - la nourriture est froide
     - mauvaise qualité
     - pas bon
+    - the pizza is cold
+    - the chicken is burnt
+    - the meal is stale
+    - this tastes awful
 
 - intent: complaint_delivery
   examples: |
@@ -527,6 +636,9 @@ nlu:
     - où est ma commande
     - livraison en retard
     - toujours pas reçu
+    - the delivery driver is late
+    - my order hasn't arrived
+    - how much longer for the delivery
 
 - intent: request_refund
   examples: |
@@ -536,6 +648,9 @@ nlu:
     - cancel and refund
     - remboursement s'il vous plaît
     - je veux être remboursé
+    - I need my money back
+    - please process a refund
+    - I'd like to get a refund
 
 - intent: escalate_to_human
   examples: |
@@ -548,82 +663,9 @@ nlu:
     - parler à quelqu'un
     - service client
     - un humain s'il vous plaît
-
-# ============================================================================
-# 9. GENERAL QUESTIONS (5% of interactions)
-# ============================================================================
-
-- intent: ask_about_dish
-  examples: |
-    - what is [koki](food_name)
-    - tell me about [ogbono](food_name)
-    - what's in [gambas](food_name)
-    - ingredients of [pizza](food_name)
-    - describe [ndole](food_name)
-    - how is [eru](food_name) prepared
-    - c'est quoi [koki](food_name)
-    - ingrédients de [pizza](food_name)
-
-- intent: ask_allergens
-  examples: |
-    - does it contain [nuts](allergen)
-    - is there [dairy](allergen) in this
-    - [gluten](allergen) free
-    - [peanut](allergen) allergen
-    - contains [seafood](allergen)
-    - allergènes
-    - contient des [arachides](allergen)
-
-- intent: affirm
-  examples: |
-    - yes
-    - yeah
-    - yep
-    - correct
-    - right
-    - exactly
-    - sure
-    - ok
-    - okay
-    - oui
-    - d'accord
-    - exactement
-    - c'est ça
-
-- intent: deny
-  examples: |
-    - no
-    - nope
-    - nah
-    - not really
-    - wrong
-    - incorrect
-    - non
-    - pas ça
-    - non merci
-
-- intent: thank
-  examples: |
-    - thanks
-    - thank you
-    - thanks a lot
-    - thank you so much
-    - appreciate it
-    - merci
-    - merci beaucoup
-    - merci bien
-
-- intent: goodbye
-  examples: |
-    - bye
-    - goodbye
-    - see you
-    - see you later
-    - talk to you later
-    - au revoir
-    - salutation
-    - à plus tard
-    - bye bye
+    - I need a human
+    - connect me to a person
+    - I need to talk to a representative
 
 # ============================================================================
 # REGEX FEATURES for better entity extraction
@@ -632,13 +674,13 @@ nlu:
 - regex: price_pattern
   examples: |
     - \d+\s*(?:XAF|francs?|FCFA|f)
-    - under \d+
-    - less than \d+
-    - between \d+ and \d+
+    - under \s*\d+
+    - less than \s*\d+
+    - between \s*\d+\s*and\s*\d+
 
 - regex: quantity_pattern
   examples: |
-    - \d+\s*(?:x|pieces?|items?)
+    - \d+\s*(?:x|pieces?|items?|portions?|unit|units?)
     - \d+\s+of
 
 - regex: phone_pattern
@@ -648,7 +690,7 @@ nlu:
 
 - regex: food_name_pattern
   examples: |
-    - [a-zA-Z\s\-']+   # Match any word characters with spaces, hyphens and apostrophes
+    - [a-zA-Z\s\-']+
 
 # ============================================================================
 # LOOKUP TABLES for entity recognition
@@ -698,14 +740,6 @@ nlu:
     - meat
     - rice
     - vegetables
-    - legume
-    - legumes
-    - poulet
-    - poisson
-    - viande
-    - riz
-    - pates
-    - salade
     - koki
     - ndole
     - eru
@@ -721,10 +755,8 @@ nlu:
     - stew
     - grilled
     - fried
-    - boiled
-    - roasted
 
-- lookup: location
+- lookup: address
   examples: |
     - Douala
     - Akwa
@@ -733,9 +765,17 @@ nlu:
     - Bonaberi
     - Yaounde
     - Bastos
+    - 123 Main Street
+    - Street 45
+    - my house
 
 - lookup: payment_method
   examples: |
     - MTN
     - Orange Money
     - mobile money
+    - cash
+    - card
+    - credit card
+    - debit card
+    - bank transfer

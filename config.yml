@@ -25,10 +25,13 @@ pipeline:
     # Intent Classifier (DIET)
   - name: DIETClassifier
     epochs: 100
-    constrain_similarities: true
-    model_confidence: softmax
+    constrain_similarities: true  # Fix similarity constraint warning
+    optimizer:
+      type: tf.keras.optimizers.legacy.Adam
+      learning_rate: 0.001
     entity_recognition: true
     intent_classification: true
+    share_hidden_layers: false
 
     # Entity Synonyms
   - name: EntitySynonymMapper
@@ -40,6 +43,8 @@ pipeline:
     use_regexes: true
     use_word_boundaries: true
 
+recipe: "default.v1"
+
 policies:
     # Memoization for exact matches
   - name: MemoizationPolicy
@@ -49,7 +54,10 @@ policies:
   - name: TEDPolicy
     max_history: 5
     epochs: 100
-    constrain_similarities: true
+    optimizer:
+      type: tf.keras.optimizers.legacy.Adam
+      learning_rate: 0.001
+    constrain_similarities: true  # Consistent with DIET classifier
 
     # Rule-based policy
   - name: RulePolicy
@@ -57,3 +65,4 @@ policies:
     core_fallback_action_name: "action_default_fallback"
     enable_fallback_prediction: true
 assistant_id: 20251101-175427-other-hertz
+
